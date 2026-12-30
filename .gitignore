@@ -1,0 +1,4 @@
+build/
+backup-original/
+.DS_Store
+*.app
