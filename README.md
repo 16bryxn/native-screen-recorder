@@ -47,11 +47,27 @@ in the app, so you can trim them, drag them straight into another app, or save t
 
 - An Apple Silicon Mac
 - macOS 26 (Tahoe) or newer
-- Xcode or the Xcode Command Line Tools (`xcode-select --install`)
+- Xcode or the Xcode Command Line Tools, only if you build it yourself
 
-## Build and run
+## Download
 
-This project is source only: no prebuilt app is included. Build it yourself in a few seconds:
+Grab **NativeScreenRecorder-1.0.dmg** from the [latest release](https://github.com/16bryxn/native-screen-recorder/releases/latest),
+open it, and drag the app into **Applications**.
+
+The app isn't notarized by Apple (that needs a paid developer account), so the first time you open it macOS
+says it can't check it for malware. To open it anyway:
+
+1. Try to open the app once, then click **Done**.
+2. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to
+   *Native Screen Recorder*.
+3. Confirm with your password or Touch ID. After that it opens normally.
+
+Only do this if you trust the download. If you'd rather not, build it yourself from the source below:
+it's one Swift file you can read first.
+
+## Build it yourself
+
+You need Xcode or the Xcode Command Line Tools (`xcode-select --install`). Then:
 
 ```sh
 git clone https://github.com/16bryxn/native-screen-recorder.git
