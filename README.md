@@ -51,7 +51,7 @@ in the app, so you can trim them, drag them straight into another app, or save t
 
 ## Download
 
-Grab **NativeScreenRecorder-1.0.1.dmg** from the [latest release](https://github.com/16bryxn/native-screen-recorder/releases/latest),
+Grab **NativeScreenRecorder-1.0.2.dmg** from the [latest release](https://github.com/16bryxn/native-screen-recorder/releases/latest),
 open it, and drag the app into **Applications**.
 
 The app isn't notarized by Apple (that needs a paid developer account), so the first time you open it macOS

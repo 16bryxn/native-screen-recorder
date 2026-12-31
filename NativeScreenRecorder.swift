@@ -16,7 +16,7 @@ struct NativeScreenRecorderApp: App {
             Unsized { RecorderView(recorder: appDelegate.recorder) }
                 .frame(minWidth: 430, maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
         }
-        .defaultSize(width: 430, height: 307)
+        .defaultSize(width: 430, height: 339)
         .windowResizability(.contentMinSize)   // the window's height is set by WindowFit alone (top edge pinned)
     }
 }
@@ -820,8 +820,9 @@ enum WindowFit {
 
     private static func height(_ h: CGFloat) {
         guard let w = NSApp.windows.first(where: { $0.isVisible && !($0 is NSPanel) && $0.sheetParent == nil && $0.contentView != nil }) else { return }
-        let want = w.frameRect(forContentRect: NSRect(x: 0, y: 0, width: w.contentLayoutRect.width, height: h.rounded())).height
         var f = w.frame
+        // the title bar covers the top of the window, so its height is added on. Leaving it out cut off the last lines
+        let want = h.rounded(.up) + f.height - w.contentLayoutRect.height
         guard abs(f.height - want) >= 0.5 else { return }
         f.origin.y += f.height - want   // keep the top where it is
         f.size.height = want
