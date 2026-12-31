@@ -13,7 +13,7 @@
   <img alt="macOS 26+" src="https://img.shields.io/badge/macOS-26%2B-black?logo=apple">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-ff2d6f">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift&logoColor=white">
-  <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue">
+  <img alt="GPL-3.0 License" src="https://img.shields.io/badge/license-GPL--3.0-blue">
 </p>
 
 <p align="center">
@@ -113,7 +113,8 @@ Everything is in one Swift file, [`NativeScreenRecorder.swift`](NativeScreenReco
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Copyright (c) 2026 16bryxn. Licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+Releases before this change were MIT-licensed.
 
 ---
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 16bryxn
 import SwiftUI
 import ScreenCaptureKit
 import AVFoundation
@@ -11,9 +13,11 @@ struct NativeScreenRecorderApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RecorderView(recorder: appDelegate.recorder)
+            Unsized { RecorderView(recorder: appDelegate.recorder) }
+                .frame(minWidth: 430, maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
         }
-        .windowResizability(.contentMinSize)   // the window's height is set by WindowFit (top edge pinned)
+        .defaultSize(width: 430, height: 307)
+        .windowResizability(.contentMinSize)   // the window's height is set by WindowFit alone (top edge pinned)
     }
 }
 
@@ -453,10 +457,10 @@ struct RecorderView: View {
         .padding(28)
         .frame(width: 430)
         .fixedSize(horizontal: false, vertical: true)
-        // the window follows the content's height every frame of its animation, growing and shrinking
-        // downward from a pinned top edge, so the button and everything above it stay exactly where they are
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { WindowFit.height($0) }
-        .frame(maxHeight: .infinity, alignment: .top)
+        // the window follows the content's height, growing and shrinking downward from a pinned top edge,
+        // so the button and everything above it stay exactly where they are
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { WindowFit.want($0) }
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .animation(.smooth(duration: 0.4), value: recorder.clips.count)
         .animation(.smooth(duration: 0.35), value: recorder.isRecording)
     }
@@ -779,16 +783,52 @@ struct FileDragSource: NSViewRepresentable {
     }
 }
 
+/// Hosts the content without passing its size on to the window. SwiftUI would otherwise resize the window
+/// itself while `WindowFit` does, and the two fighting left it too tall, or crashed the app.
+struct Unsized<Content: View>: NSViewRepresentable {
+    @ViewBuilder var content: Content
+
+    func makeNSView(context: Context) -> NSHostingView<Content> {
+        let v = NSHostingView(rootView: content)
+        v.sizingOptions = []
+        v.safeAreaRegions = []
+        return v
+    }
+    func updateNSView(_ v: NSHostingView<Content>, context: Context) { v.rootView = content }
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSHostingView<Content>, context: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions(by: CGSize(width: 430, height: 307))
+    }
+}
+
 /// Sizes the recorder's window to its content with the top edge held still.
 @MainActor
 enum WindowFit {
-    static func height(_ h: CGFloat) {
+    private static var wanted: CGFloat?
+
+    /// Heights arrive in the middle of a layout pass, when a window mustn't be resized, so the newest one
+    /// is applied right after it.
+    static func want(_ h: CGFloat) {
+        let waiting = wanted != nil
+        wanted = h
+        guard !waiting else { return }
+        DispatchQueue.main.async {
+            guard let h = wanted else { return }
+            wanted = nil
+            height(h)
+        }
+    }
+
+    private static func height(_ h: CGFloat) {
         guard let w = NSApp.windows.first(where: { $0.isVisible && !($0 is NSPanel) && $0.sheetParent == nil && $0.contentView != nil }) else { return }
         let want = w.frameRect(forContentRect: NSRect(x: 0, y: 0, width: w.contentLayoutRect.width, height: h.rounded())).height
         var f = w.frame
         guard abs(f.height - want) >= 0.5 else { return }
         f.origin.y += f.height - want   // keep the top where it is
         f.size.height = want
-        w.setFrame(f, display: true, animate: false)
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.3
+            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.3, 0.7, 0.2, 1)
+            w.animator().setFrame(f, display: true)
+        }
     }
 }
